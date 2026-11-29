@@ -3,6 +3,11 @@
 import scipy as sp
 import sklearn
 from sklearn import model_selection
+from sklearn import tree
+from sklearn import metrics
+from sklearn import ensemble
+from sklearn import preprocessing
+from sklearn.svm import SVC
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -20,3 +25,33 @@ y = data["Loan_Status"]
 
 #Splitting into training and testing data.
 x_train, x_test, y_train, y_test = model_selection.train_test_split(x, y, test_size=0.2, stratify=y, random_state=42)
+
+#Impleqmenting the Decision Tree Classifier.
+#Creating instance of the Decision Tree Classifier
+dtc = tree.DecisionTreeClassifier(random_state=42)
+training = dtc.fit(x_train, y_train)
+# Now I will use the trained model to make predictions on the test data and evaluate the performance of the model using accuracy score and confusion matrix.
+accuracy_score = metrics.accuracy_score
+confusion_matrix = metrics.confusion_matrix
+y_pred = dtc.predict(x_test)
+print("Accuracy: ", accuracy_score(y_test, y_pred))
+print("Confusion Matrix: \n", confusion_matrix(y_test, y_pred))
+
+# Now I will use Random Forest Classifier.
+ftc = ensemble.RandomForestClassifier(random_state=42)
+ftc.fit(x_train, y_train)
+y_pred = ftc.predict(x_test)
+print("Accuracy: ", accuracy_score(y_test, y_pred))
+print("Confusion Matrix: \n", confusion_matrix(y_test, y_pred))
+
+#Now I will be using SVM Classifier.
+ss = preprocessing.StandardScaler()
+x_train_scaled = ss.fit_transform(x_train)
+x_test_scaled = ss.transform(x_test)
+
+#Creating instance of the SVM Classifier
+svc = SVC(random_state=42)
+svc.fit(x_train_scaled, y_train)
+y_pred = svc.predict(x_test_scaled)
+print("Accuracy: ", accuracy_score(y_test, y_pred))
+print("Confusion Matrix: \n", confusion_matrix(y_test, y_pred))
