@@ -181,7 +181,7 @@ test_accuracies = [
 ]
 
 fig, ax = plt.subplots(figsize=(8, 5))
-bars = ax.bar(models, test_accuracies, color=['#4C72B0', '#55A868', '#C44E52'])
+bars = ax.bar(models, np.asarray(test_accuracies, dtype=float), color=['#4C72B0', '#55A868', '#C44E52'])
 ax.set_xlabel('Models')
 ax.set_ylabel('Accuracy')
 ax.set_title('Tuned Model Test Accuracy')
