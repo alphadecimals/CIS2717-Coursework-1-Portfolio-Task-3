@@ -95,3 +95,135 @@ print("SVM Cross-Validation Scores: ", svc_scores)
 print("SVM Mean CV Score: ", svc_scores.mean())
 print("SVM Standard Deviation of CV Scores: ", svc_scores.std())
 
+#Now to implement Hyperparameter tuning.
+model_selection.GridSearchCV
+# Decision Tree Hyperparameter Tuning
+dtc_param_grid = {
+    'max_depth': [None, 5, 10, 15],
+    'min_samples_split': [2, 5, 10],
+    'min_samples_leaf': [1, 2, 4]
+}
+
+dtc_grid_search = model_selection.GridSearchCV(dtc, dtc_param_grid, cv=5)
+dtc_grid_search.fit(x_train, y_train)
+print("Decision Tree Best Parameters: ", dtc_grid_search.best_params_)
+print("Decision Tree Best Cross-Validation Score: ", dtc_grid_search.best_score_)
+
+# Random Forest Hyperparameter Tuning
+ftc_param_grid = {
+    'n_estimators': [50, 100, 200],
+    'max_depth': [None, 5, 10, 15],
+    'min_samples_split': [2, 5, 10],
+    'min_samples_leaf': [1, 2, 4]
+}   
+
+ftc_grid_search = model_selection.GridSearchCV(ftc, ftc_param_grid, cv=5)
+ftc_grid_search.fit(x_train, y_train)
+print("Random Forest Best Parameters: ", ftc_grid_search.best_params_)
+print("Random Forest Best Cross-Validation Score: ", ftc_grid_search.best_score_)
+
+# SVM Hyperparameter Tuning
+svc_param_grid = {
+    'svc__C': [0.1, 1, 10],
+    'svc__gamma': [0.001, 0.01, 0.1],
+    'svc__kernel': ['linear', 'rbf']
+}
+svc_scores = make_pipeline(ss, svc)
+svc_grid_search = model_selection.GridSearchCV(svc_scores, svc_param_grid, cv=5)
+svc_grid_search.fit(x_train, y_train)
+print("SVM Best Parameters: ", svc_grid_search.best_params_)
+print("SVM Best Cross-Validation Score: ", svc_grid_search.best_score_)
+print("SVM Best Cross-Validation Score: ", svc_grid_search.best_score_)
+
+#Now for final model evaluation & visualisations.
+
+best_dtc = dtc_grid_search.best_estimator_
+best_ftc = ftc_grid_search.best_estimator_
+best_svc = svc_grid_search.best_estimator_
+
+print("Decision Tree Test Score: ", best_dtc.score(x_test, y_test))
+print("Decision Tree Test Predictions: ", best_dtc.predict(x_test))
+print("Decision Tree Test Confusion Matrix: \n", confusion_matrix(y_test, best_dtc.predict(x_test)))
+print("Decision Tree Test Classification Report: \n", metrics.classification_report(y_test, best_dtc.predict(x_test)))
+
+print("Decision Tree Training Score: ", best_dtc.score(x_train, y_train))
+print("Decision Tree Training Predictions: ", best_dtc.predict(x_train))
+print("Decision Tree Training Confusion Matrix: \n", confusion_matrix(y_train, best_dtc.predict(x_train)))
+print("Decision Tree Training Classification Report: \n", metrics.classification_report(y_train, best_dtc.predict(x_train)))
+
+print("Random Forest Test Score: ", best_ftc.score(x_test, y_test))
+print("Random Forest Test Predictions: ", best_ftc.predict(x_test))
+print("Random Forest Test Confusion Matrix: \n", confusion_matrix(y_test, best_ftc.predict(x_test)))
+print("Random Forest Test Classification Report: \n", metrics.classification_report(y_test, best_ftc.predict(x_test)))
+
+print("Random Forest Training Score: ", best_ftc.score(x_train, y_train))
+print("Random Forest Training Predictions: ", best_ftc.predict(x_train))
+print("Random Forest Training Confusion Matrix: \n", confusion_matrix(y_train, best_ftc.predict(x_train)))
+print("Random Forest Training Classification Report: \n", metrics.classification_report(y_train, best_ftc.predict(x_train)))
+
+print("SVM Test Score: ", best_svc.score(x_test, y_test))
+print("SVM Test Predictions: ", best_svc.predict(x_test))
+print("SVM Test Confusion Matrix: \n", confusion_matrix(y_test, best_svc.predict(x_test)))
+print("SVM Test Classification Report: \n", metrics.classification_report(y_test, best_svc.predict(x_test)))
+
+print("SVM Training Score: ", best_svc.score(x_train, y_train))
+print("SVM Training Predictions: ", best_svc.predict(x_train))
+print("SVM Training Confusion Matrix: \n", confusion_matrix(y_train, best_svc.predict(x_train)))
+print("SVM Training Classification Report: \n", metrics.classification_report(y_train, best_svc.predict(x_train)))
+
+metrics.ConfusionMatrixDisplay.from_predictions(y_test, best_svc.predict(x_test))
+# Bar chart comparing test-set accuracy for all three tuned models.
+models = ['Decision Tree', 'Random Forest', 'SVM']
+test_accuracies = [
+    best_dtc.score(x_test, y_test),
+    best_ftc.score(x_test, y_test),
+    best_svc.score(x_test, y_test),
+]
+
+fig, ax = plt.subplots(figsize=(8, 5))
+bars = ax.bar(models, test_accuracies, color=['#4C72B0', '#55A868', '#C44E52'])
+ax.set_xlabel('Models')
+ax.set_ylabel('Accuracy')
+ax.set_title('Tuned Model Test Accuracy')
+ax.set_ylim(0, 1)
+ax.bar_label(bars, fmt='%.3f')
+plt.tight_layout()
+plt.savefig('CIS2717CW13/test_accuracy.png', dpi=300, bbox_inches='tight')
+plt.show()
+
+# Bar chart comparing training-set accuracy for all three tuned models.
+training_accuracies = [
+    best_dtc.score(x_train, y_train),
+    best_ftc.score(x_train, y_train),
+    best_svc.score(x_train, y_train),
+]
+
+fig, ax = plt.subplots(figsize=(8, 5))
+bars = ax.bar(models, np.asarray(training_accuracies, dtype=float), color=['#4C72B0', '#55A868', '#C44E52'])
+ax.set_xlabel('Models')
+ax.set_ylabel('Accuracy')
+ax.set_title('Tuned Model Training Accuracy')
+ax.set_ylim(0, 1)
+ax.bar_label(bars, fmt='%.3f')
+plt.tight_layout()
+plt.savefig('CIS2717CW13/training_accuracy.png', dpi=300, bbox_inches='tight')
+plt.show()
+
+# Display all test-set confusion matrices in separate subplots.
+fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+for ax, model_name, model in zip(
+    axes,
+    models,
+    [best_dtc, best_ftc, best_svc],
+):
+    metrics.ConfusionMatrixDisplay.from_predictions(
+        y_test,
+        model.predict(x_test),
+        ax=ax,
+        cmap='Blues',
+    )
+    ax.set_title(f'{model_name} Confusion Matrix')
+
+plt.tight_layout()
+plt.savefig('CIS2717CW13/confusion_matrix_heatmaps.png', dpi=300, bbox_inches='tight')
+plt.show()
