@@ -7,6 +7,7 @@ from sklearn import tree
 from sklearn import metrics
 from sklearn import ensemble
 from sklearn import preprocessing
+from sklearn.pipeline import make_pipeline
 from sklearn.svm import SVC
 import pandas as pd
 import numpy as np
@@ -37,12 +38,23 @@ y_pred = dtc.predict(x_test)
 print("Accuracy: ", accuracy_score(y_test, y_pred))
 print("Confusion Matrix: \n", confusion_matrix(y_test, y_pred))
 
+classification_report1 = metrics.classification_report(y_test, y_pred)
+print("Classification Report: \n", classification_report1)
+
+print("Decision Tree Accuracy on Test Set: ", dtc.score(x_test, y_test))
+print("Decision Tree Accuracy on Training Set: ", dtc.score(x_train, y_train))
+
 # Now I will use Random Forest Classifier.
 ftc = ensemble.RandomForestClassifier(random_state=42)
 ftc.fit(x_train, y_train)
 y_pred = ftc.predict(x_test)
 print("Accuracy: ", accuracy_score(y_test, y_pred))
 print("Confusion Matrix: \n", confusion_matrix(y_test, y_pred))
+
+classification_report1 = metrics.classification_report(y_test, y_pred)
+print("Classification Report: \n", classification_report1)
+print("Random Forest Accuracy on Test Set: ", ftc.score(x_test, y_test))
+print("Random Forest Accuracy on Training Set: ", ftc.score(x_train, y_train))
 
 #Now I will be using SVM Classifier.
 ss = preprocessing.StandardScaler()
@@ -55,3 +67,31 @@ svc.fit(x_train_scaled, y_train)
 y_pred = svc.predict(x_test_scaled)
 print("Accuracy: ", accuracy_score(y_test, y_pred))
 print("Confusion Matrix: \n", confusion_matrix(y_test, y_pred))
+
+# Now for Additional evaluation metrics.
+#Implementing Classification reports, and the test vs train accuracy on all models, so I've inserted the code I've used for this throughout.
+classification_report1 = metrics.classification_report(y_test, y_pred)
+print("Classification Report: \n", classification_report1)
+print("SVM Accuracy on Test Set: ", svc.score(x_test_scaled, y_test))
+print("SVM Accuracy on Training Set: ", svc.score(x_train_scaled, y_train))
+
+#Now to implement cross validation on all three model.
+# Cross-validation for Decision Tree
+cross_val_score = model_selection.cross_val_score
+dtc_scores = cross_val_score(dtc, x_train, y_train, cv=5)
+print("Decision Tree Cross-Validation Scores: ", dtc_scores)
+print("Decision Tree Mean CV Score: ", dtc_scores.mean())
+print("Decision Tree Standard Deviation of CV Scores: ", dtc_scores.std())
+
+# Cross-validation for Random Forest
+ftc_scores = cross_val_score(ftc, x_train, y_train, cv=5)
+print("Random Forest Cross-Validation Scores: ", ftc_scores)
+print("Random Forest Mean CV Score: ", ftc_scores.mean())
+print("Random Forest Standard Deviation of CV Scores: ", ftc_scores.std())
+# Cross-validation for SVM
+svc_scores = make_pipeline(ss, svc)
+svc_scores = cross_val_score(svc_scores, x_train, y_train, cv=5)
+print("SVM Cross-Validation Scores: ", svc_scores)
+print("SVM Mean CV Score: ", svc_scores.mean())
+print("SVM Standard Deviation of CV Scores: ", svc_scores.std())
+
